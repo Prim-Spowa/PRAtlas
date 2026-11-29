@@ -1,0 +1,20 @@
+{
+  "name": "pratlas",
+  "version": "0.1.0",
+  "description": "Carte de risque d'une pull request fullstack Angular + Spring Boot : quels tests Cypress, Jasmine et JUnit couvrent les fichiers modifiés, et lesquels manquent.",
+  "type": "module",
+  "bin": { "pratlas": "dist/cli.js" },
+  "files": ["dist", "action.yml", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test dist/*.test.js",
+    "start": "node dist/cli.js"
+  },
+  "keywords": ["pull-request", "code-review", "cypress", "jasmine", "junit", "angular", "spring-boot", "github-actions"],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

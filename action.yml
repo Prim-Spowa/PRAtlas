@@ -1,0 +1,44 @@
+name: PRAtlas
+description: Carte de risque d'une pull request Angular + Spring Boot, avec les tests Cypress, Jasmine et JUnit à relancer et ceux qui manquent.
+author: Ali Guicheri
+branding:
+  icon: map
+  color: blue
+inputs:
+  base:
+    description: "Branche de comparaison (défaut : la branche cible de la PR, origin/<base_ref>)."
+    default: ""
+  comment:
+    description: Publier ou mettre à jour un commentaire sur la PR ("true" ou "false").
+    default: "true"
+  fail-on-high:
+    description: Faire échouer le job si le risque global est élevé ("true" ou "false").
+    default: "false"
+  github-token:
+    description: Jeton pour commenter la PR (permission pull-requests écriture).
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Installer et compiler PRAtlas
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        npm ci --no-audit --no-fund
+        npm run build
+    - name: Analyser la pull request
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        PRA_BASE: ${{ inputs.base }}
+        PRA_COMMENT: ${{ inputs.comment }}
+        PRA_FAIL: ${{ inputs.fail-on-high }}
+      run: |
+        base="${PRA_BASE:-origin/${GITHUB_BASE_REF:-main}}"
+        args=(--repo "$GITHUB_WORKSPACE" --base "$base" --format markdown --output "$RUNNER_TEMP/pratlas.md")
+        [ "$PRA_COMMENT" = "true" ] && args+=(--comment)
+        [ "$PRA_FAIL" = "true" ] && args+=(--fail-on-high)
+        status=0
+        node "${{ github.action_path }}/dist/cli.js" "${args[@]}" || status=$?
+        cat "$RUNNER_TEMP/pratlas.md" >> "$GITHUB_STEP_SUMMARY" || true
+        exit $status
